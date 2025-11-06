@@ -94,6 +94,15 @@ class Authorization
     private ?string $tid = null;
 
     /**
+     * @var Brand|null
+     */
+    private ?Brand $brand = null;
+    /**
+     * @var string|null
+     */
+    private ?string $txId = null;
+
+    /**
      * @return string|null
      */
     public function getAffiliation(): ?string
@@ -396,6 +405,42 @@ class Authorization
     public function setTid(?string $tid): static
     {
         $this->tid = $tid;
+        return $this;
+    }
+
+    /**
+     * @return Brand|null
+     */
+    public function getBrand(): ?Brand
+    {
+        return $this->brand;
+    }
+
+    /**
+     * @param Brand|null $brand
+     * @return $this
+     */
+    public function setBrand(?Brand $brand): static
+    {
+        $this->brand = $brand;
+        return $this;
+    }
+
+    /**
+     * @return string|null
+     */
+    public function getTxId(): ?string
+    {
+        return $this->txId;
+    }
+
+    /**
+     * @param string|null $txId 
+     * @return $this
+     */
+    public function setTxId(?string $txId): static
+    {
+        $this->txId = $txId;
         return $this;
     }
 }

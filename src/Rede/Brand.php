@@ -6,71 +6,87 @@ class Brand
 {
     use CreateTrait;
 
-    /**
-     * @var string|null
-     */
     private ?string $name = null;
 
-    /**
-     * @var string|null
-     */
     private ?string $returnCode = null;
-    /**
-     * @var string|null
-     */
+
     private ?string $returnMessage = null;
 
-    /**
-     * @return string|null
-     */
+    private ?string $merchantAdviceCode = null;
+
+    private ?string $authorizationCode = null;
+
+    private ?string $brandTid = null;
+
     public function getName(): ?string
     {
         return $this->name;
     }
 
-    /**
-     * @param string|null $name
-     * @return Brand
-     */
     public function setName(?string $name): Brand
     {
         $this->name = $name;
+
         return $this;
     }
 
-    /**
-     * @return string|null
-     */
     public function getReturnCode(): ?string
     {
         return $this->returnCode;
     }
 
-    /**
-     * @param string|null $returnCode
-     * @return Brand
-     */
     public function setReturnCode(?string $returnCode): Brand
     {
         $this->returnCode = $returnCode;
+
         return $this;
     }
 
-    /**
-     * @return string|null
-     */
     public function getReturnMessage(): ?string
     {
         return $this->returnMessage;
     }
 
-    /**
-     * @param string|null $returnMessage
-     * @return Brand
-     */
     public function setReturnMessage(?string $returnMessage): Brand
     {
         $this->returnMessage = $returnMessage;
+
+        return $this;
+    }
+
+    public function getMerchantAdviceCode(): ?string
+    {
+        return $this->merchantAdviceCode;
+    }
+
+    public function setMerchantAdviceCode(?string $merchantAdviceCode): Brand
+    {
+        $this->merchantAdviceCode = $merchantAdviceCode;
+
+        return $this;
+    }
+
+    public function getAuthorizationCode(): ?string
+    {
+        return $this->authorizationCode;
+    }
+
+    public function setAuthorizationCode(?string $authorizationCode): Brand
+    {
+        $this->authorizationCode = $authorizationCode;
+
+        return $this;
+    }
+
+    public function getBrandTid(): ?string
+    {
+        return $this->brandTid;
+    }
+
+    public function setBrandTid(?string $brandTid): Brand
+    {
+        $this->brandTid = $brandTid;
+
         return $this;
     }
 }

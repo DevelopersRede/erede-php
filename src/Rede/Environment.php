@@ -2,37 +2,26 @@
 
 namespace Rede;
 
-use stdClass;
-
 class Environment implements RedeSerializable
 {
     public const PRODUCTION = 'https://api.userede.com.br/erede';
-    public const SANDBOX = 'https://api.userede.com.br/desenvolvedores';
-    public const VERSION = 'v1';
 
-    /**
-     * @var string|null
-     */
+    public const SANDBOX = 'https://sandbox-erede.useredecloud.com.br';
+
+    public const VERSION = 'v2';
+
     private ?string $ip = null;
 
-    /**
-     * @var string|null
-     */
     private ?string $sessionId = null;
 
-    /**
-     * @var string
-     */
-    private string $endpoint;
+    private string $baseUrl;
 
     /**
-     * Creates an environment with its base url and version
-     *
-     * @param string $baseUrl
+     * Creates an environment with its base url and version.
      */
-    private function __construct(string $baseUrl)
+    private function __construct(string $baseUrl = self::PRODUCTION)
     {
-        $this->endpoint = sprintf('%s/%s/', $baseUrl, Environment::VERSION);
+        $this->baseUrl = sprintf('%s/%s/', $baseUrl, Environment::VERSION);
     }
 
     /**
@@ -51,61 +40,65 @@ class Environment implements RedeSerializable
         return new Environment(Environment::SANDBOX);
     }
 
+    public function isProduction(): bool
+    {
+        return str_starts_with($this->baseUrl, self::PRODUCTION);
+    }
+
+    public function getBaseUrl(): string
+    {
+        return $this->baseUrl;
+    }
+
+    public function getBaseUrlOAuth(): string
+    {
+        return $this->isProduction() ? 'https://api.userede.com.br/redelabs' : 'https://rl7-sandbox-api.useredecloud.com.br';
+    }
+
     /**
-     * @param string $service
-     *
      * @return string Gets the environment endpoint
      */
     public function getEndpoint(string $service): string
     {
-        return $this->endpoint . $service;
+        return $this->baseUrl . $service;
     }
 
-    /**
-     * @return string|null
-     */
     public function getIp(): ?string
     {
         return $this->ip;
     }
 
     /**
-     * @param string $ip
-     *
      * @return $this
      */
     public function setIp(string $ip): static
     {
         $this->ip = $ip;
+
         return $this;
     }
 
-    /**
-     * @return string|null
-     */
     public function getSessionId(): ?string
     {
         return $this->sessionId;
     }
 
     /**
-     * @param string $sessionId
-     *
      * @return $this
      */
     public function setSessionId(string $sessionId): static
     {
         $this->sessionId = $sessionId;
+
         return $this;
     }
 
     /**
-     * @return mixed
      * @noinspection PhpMixedReturnTypeCanBeReducedInspection
      */
     public function jsonSerialize(): mixed
     {
-        $consumer = new stdClass();
+        $consumer = new \stdClass();
         $consumer->ip = $this->ip;
         $consumer->sessionId = $this->sessionId;
 

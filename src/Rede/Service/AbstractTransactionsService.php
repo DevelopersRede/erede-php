@@ -2,34 +2,21 @@
 
 namespace Rede\Service;
 
-use Exception;
-use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 use Rede\Exception\RedeException;
 use Rede\Store;
 use Rede\Transaction;
-use RuntimeException;
 
 abstract class AbstractTransactionsService extends AbstractService
 {
-    /**
-     * @var ?Transaction
-     */
     protected ?Transaction $transaction;
 
-    /**
-     * @var string
-     */
     private string $tid;
 
     /**
      * AbstractTransactionsService constructor.
-     *
-     * @param Store                $store
-     * @param Transaction|null     $transaction
-     * @param LoggerInterface|null $logger
      */
-    public function __construct(Store $store, Transaction $transaction = null, LoggerInterface $logger = null)
+    public function __construct(Store $store, ?Transaction $transaction = null, ?LoggerInterface $logger = null)
     {
         parent::__construct($store, $logger);
 
@@ -37,9 +24,8 @@ abstract class AbstractTransactionsService extends AbstractService
     }
 
     /**
-     * @return Transaction
-     * @throws InvalidArgumentException
-     * @throws RuntimeException
+     * @throws \InvalidArgumentException
+     * @throws \RuntimeException
      * @throws RedeException
      */
     public function execute(): Transaction
@@ -47,32 +33,28 @@ abstract class AbstractTransactionsService extends AbstractService
         $json = json_encode($this->transaction);
 
         if (!is_string($json)) {
-            throw new RuntimeException('Problem converting the Transaction object to json');
+            throw new \RuntimeException('Problem converting the Transaction object to json');
         }
 
         return $this->sendRequest($json, AbstractService::POST);
     }
 
-    /**
-     * @return string
-     */
     public function getTid(): string
     {
         return $this->tid;
     }
 
     /**
-     * @param string $tid
      * @return $this
      */
     public function setTid(string $tid): static
     {
         $this->tid = $tid;
+
         return $this;
     }
 
     /**
-     * @return string
      * @see    AbstractService::getService()
      */
     protected function getService(): string
@@ -81,37 +63,65 @@ abstract class AbstractTransactionsService extends AbstractService
     }
 
     /**
-     * @param string $response
-     * @param int    $statusCode
-     *
-     * @return Transaction
      * @throws RedeException
-     * @throws InvalidArgumentException
-     * @throws Exception
+     * @throws \InvalidArgumentException
+     * @throws \Exception
+     *
      * @see    AbstractService::parseResponse()
      */
-    protected function parseResponse(string $response, int $statusCode): Transaction
+    protected function parseResponse(\Rede\Http\RedeResponse $httpResponse): Transaction
     {
         $previous = null;
 
-        if ($this->transaction === null) {
+        if (null === $this->transaction) {
             $this->transaction = new Transaction();
         }
 
         try {
-            $this->transaction->jsonUnserialize($response);
-        } catch (InvalidArgumentException $e) {
+            $this->transaction->setHttpResponse($httpResponse);
+            $this->transaction->jsonUnserialize($httpResponse->getBody());
+        } catch (\InvalidArgumentException $e) {
             $previous = $e;
         }
 
-        if ($statusCode >= 400) {
-            throw new RedeException(
-                $this->transaction->getReturnMessage() ?? 'Error on getting the content from the API',
-                (int)$this->transaction->getReturnCode(),
-                $previous
-            );
+        if ($httpResponse->getStatusCode() >= 400) {
+            throw new RedeException($this->buildErrorMessage($httpResponse), (int) $this->transaction->getReturnCode(), $previous, $this->transaction, $httpResponse);
         }
 
         return $this->transaction;
+    }
+
+    private function buildErrorMessage(\Rede\Http\RedeResponse $httpResponse): string
+    {
+        $message = $this->transaction?->getReturnMessage() ?? 'Error on getting the content from the API';
+
+        try {
+            $decoded = json_decode($httpResponse->getBody(), true);
+            if (!is_array($decoded) || empty($decoded['brand'])) {
+                return $message;
+            }
+
+            $brand = $decoded['brand'];
+            $brandDetails = [];
+            if (!empty($brand['name'])) {
+                $brandDetails[] = 'name=' . (string) $brand['name'];
+            }
+
+            if (!empty($brand['returnCode'])) {
+                $brandDetails[] = 'returnCode=' . (string) $brand['returnCode'];
+            }
+
+            if (!empty($brand['returnMessage'])) {
+                $brandDetails[] = 'returnMessage=' . (string) $brand['returnMessage'];
+            }
+
+            if (empty($brandDetails)) {
+                return $message;
+            }
+
+            return sprintf('%s | Brand: %s', $message, implode(', ', $brandDetails));
+        } catch (\Exception $e) {
+            return $message;
+        }
     }
 }
